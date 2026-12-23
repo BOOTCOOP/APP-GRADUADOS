@@ -1,21 +1,38 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
+# Excepciones de R8 (minifyEnabled en build.gradle).
 #
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Capacitor ya protege las clases de los plugins (extends Plugin) y Firebase trae
+# sus propias reglas. Acá va lo que usa reflexión y ninguna librería declara: si
+# falta una regla el build sale bien igual y la función falla recién en el teléfono,
+# y solo en release. Al sumar o actualizar un plugin nativo, revisar si necesita.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Los errores nativos en Play Console conservan archivo y línea.
+-keepattributes SourceFile,LineNumberTable
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Anotaciones y genéricos que Capacitor, Capgo y Gson leen en ejecución.
+-keepattributes *Annotation*,Signature
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# OTA (@capgo/capacitor-updater). Son las reglas del proguard-rules.pro del plugin,
+# que no las exporta a la app (le falta consumerProguardFiles).
+-keep class ee.forgr.capacitor_updater.** { *; }
+-keep class com.getcapacitor.Bridge {
+    com.getcapacitor.MessageHandler msgHandler;
+}
+-keep class com.getcapacitor.MessageHandler { *; }
+-keep class com.getcapacitor.PluginCall {
+    <init>(com.getcapacitor.MessageHandler, java.lang.String, java.lang.String, java.lang.String, com.getcapacitor.JSObject);
+}
+-keep class com.getcapacitor.PluginHandle {
+    public void invoke(java.lang.String, com.getcapacitor.PluginCall);
+}
+# El mismo plugin busca estos dos por nombre.
+-keep class androidx.webkit.WebViewFeature {
+    public static final java.lang.String DOCUMENT_START_SCRIPT;
+    public static boolean isFeatureSupported(java.lang.String);
+}
+-keep class androidx.webkit.WebViewCompat {
+    public static *** addDocumentStartJavaScript(...);
+}
+
+# Cámara (@capacitor/camera): la librería de Ionic convierte sus modelos con Gson y
+# no trae reglas.
+-keep class io.ionic.libs.ioncameralib.model.** { *; }

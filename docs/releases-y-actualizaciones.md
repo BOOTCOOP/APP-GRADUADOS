@@ -221,6 +221,18 @@ El workflow deja el AAB en **Prueba interna** y ahí termina la automatización:
 
 ⚠️ **Las novedades de Play viven en [distribution/whatsnew/](../distribution/whatsnew/)**, un archivo `whatsnew-<idioma>` por cada idioma de la ficha, y las sube el workflow junto con el AAB. Es el equivalente Android de `fastlane/release-notes.txt`: texto **que leen los usuarios**, se actualiza en el mismo commit que el bump de versión. Dos diferencias con iOS: Play corta en **500 caracteres** por idioma (el workflow lo valida antes de compilar) y el nombre del archivo tiene que coincidir **exacto** con un idioma cargado en la ficha (*Crecer → Ficha principal de Play Store*), o la API rechaza la subida.
 
+### R8 (código ofuscado): qué probar
+
+El AAB de release sale achicado y ofuscado con R8; el APK de debug **no**. Un plugin que use reflexión sin declarar sus reglas compila bien y falla recién en el teléfono, así que esto se prueba solo con el build de **Prueba interna**, y siempre que se agregue o actualice un plugin nativo:
+
+- la app abre, y se puede iniciar y cerrar sesión;
+- foto de perfil: cámara y galería;
+- bibliografía: descargar y abrir un PDF; compartir un curso o taller;
+- menú → **"Buscar actualizaciones"** (OTA);
+- llega un push y al tocarlo abre su pantalla.
+
+Las excepciones están en [android/app/proguard-rules.pro](../android/app/proguard-rules.pro). El archivo de desofuscación viaja adentro del AAB: Play Console muestra los errores nativos legibles sin subir nada aparte.
+
 ### Cuando algo sale mal
 
 | Síntoma | Causa y salida |
