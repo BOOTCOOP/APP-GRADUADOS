@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Notificaciones push** en Android e iOS (`@capacitor-firebase/messaging`): el teléfono se registra al iniciar sesión y se da de baja al cerrarla, y tocar la notificación abre la pantalla que corresponde
 
+### Fixed
+- La app de las tiendas pesaba 89 MB de más: el build nativo incluía los zips de todos los OTA publicados (`public/ota/`), que solo usa la web
+
 ## [2.1.5] - 2026-11-07
 
 Bundle OTA sobre la 2.0.1 de tienda. Solo código web, sin cambios visibles.
