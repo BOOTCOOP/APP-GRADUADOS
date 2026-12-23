@@ -39,6 +39,16 @@ name: Build iOS (release, para App Store)
 on:
   workflow_dispatch:
     inputs:
+      # GitHub a veces se queda sin Macs arm64 y el job muere a los 15 minutos sin
+      # arrancar ("The job was not acquired by Runner"). Las Intel son otro grupo de
+      # máquinas, con el mismo macOS y el mismo Xcode.
+      mac:
+        description: 'Máquina (si falla con "not acquired by Runner", probar la Intel)'
+        type: choice
+        default: macos-15
+        options:
+          - macos-15        # Apple silicon
+          - macos-15-intel
       submit_for_review:
         description: 'Además de subir, crear la versión en la ficha y mandarla a revisión'
         type: boolean
@@ -55,7 +65,7 @@ env:
 
 jobs:
   build-ios:
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac }}
 
     steps:
       - name: Checkout
