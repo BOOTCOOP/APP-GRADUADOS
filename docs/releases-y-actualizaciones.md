@@ -276,6 +276,15 @@ Detalles operativos de cada camino:
 
 ⚠️ **Las novedades salen de [fastlane/release-notes.txt](../fastlane/release-notes.txt)** (o del input `release_notes`, que gana). Ese archivo es texto **que van a leer los usuarios en la tienda**: se actualiza en el mismo commit que el bump de versión. A propósito no se genera desde `CHANGELOG.md`, que está escrito para devs (menciona `versionCode`, workflows, nombres de archivos) y sería un desastre publicarlo tal cual.
 
+### Cuando no hay Mac libre: la opción Intel
+
+**"Build iOS"** tiene un desplegable **Máquina**. Se deja siempre en `macos-15` (chip de Apple) y se cambia a `macos-15-intel` **solo** si la corrida falla porque GitHub no consiguió una Mac.
+
+- **Cómo reconocerlo:** el run queda en *Queued* unos 15 minutos y termina en rojo **sin haber ejecutado ningún paso**, con el mensaje `The job was not acquired by Runner of type hosted even after multiple attempts`. No es un error del código ni de la firma: el build nunca arrancó.
+- **Qué hacer:** correr de nuevo el workflow con las mismas casillas y **Máquina = `macos-15-intel`**. No hay que subir el número de build, porque a Apple no llegó nada. Si tampoco hay Intel libres, esperar unas horas.
+- **Por qué existe:** el 23/12/2026 fallaron así tres corridas seguidas. Las Intel son otro grupo de máquinas, con el mismo macOS y las mismas versiones de Xcode 26; el build sale igual, solo puede tardar más.
+- **Cuándo no sirve:** si falló cualquier paso (certificado, Archive, subida), cambiar de máquina no lo arregla: hay que leer el error. Y si llegó a completarse *"Export y subida a App Store Connect"*, el build ya está en Apple y repetirlo con el mismo número da error; en ese caso se reintenta solo el envío a revisión.
+
 ### Cuando la ficha queda bloqueada
 
 Apple permite **una sola versión en trámite** por app. Mientras haya una esperando publicación manual (*Pendiente de publicación*), en revisión o esperando revisión, crear la siguiente falla — el envío corta con `You cannot create a new version of the App in the current state` sobre `/data/relationships/app`. No se puede "pisar" la pendiente con una versión más nueva: hay que liberar el cupo primero.
