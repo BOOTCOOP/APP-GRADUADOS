@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+⚠️ **Requiere release de tienda** (plugin nativo nuevo), el deploy de la API con
+`php artisan migrate`, y la configuración de Firebase y Apple descripta en
+`docs/releases-y-actualizaciones.md` → "Notificaciones push: requisitos del build".
+
+### Added
+- **Notificaciones push** en Android e iOS (`@capacitor-firebase/messaging`): el teléfono se registra al iniciar sesión y se da de baja al cerrarla, y tocar la notificación abre la pantalla que corresponde
+
 ## [2.1.5] - 2026-11-07
 
 Bundle OTA sobre la 2.0.1 de tienda. Solo código web, sin cambios visibles.

@@ -149,6 +149,11 @@ import {
   refreshOutline,
 } from "ionicons/icons";
 import { useNotifications, type AppNotification } from "@/uses/notifications";
+import {
+  getNotificationType as getType,
+  notificationRoute,
+  type NotificationType,
+} from "@/utils/notificationRoute";
 
 const store = useStore();
 const router = useIonRouter();
@@ -194,16 +199,6 @@ function close() {
 }
 
 // ── Presentación por tipo ───────────────────────────────────────────────────
-// "update" es local (la actualización OTA pendiente), no viene de la API.
-type NotificationType = "news" | "workshop" | "classified" | "course" | "update" | "general";
-
-function getType(notification?: AppNotification): NotificationType {
-  const type = (notification?.type || "general") as NotificationType;
-  return ["news", "workshop", "classified", "course", "update"].includes(type)
-    ? type
-    : "general";
-}
-
 const TYPE_META: Record<NotificationType, { label: string; color: string; icon: string }> = {
   news: { label: "Noticia", color: "#0891B2", icon: newspaperOutline },
   workshop: { label: "Taller", color: "#2563EB", icon: calendarOutline },
@@ -250,22 +245,6 @@ function formatDate(dateString?: string) {
 }
 
 // ── Navegación ──────────────────────────────────────────────────────────────
-const ROUTE_BY_LINK: Record<string, string> = {
-  "activities.index": "/talleres",
-  "courses.index": "/cursos",
-  "news.index": "/noticias",
-  "classifieds.index": "/classifieds",
-};
-
-const ROUTE_BY_TYPE: Record<NotificationType, string> = {
-  news: "/noticias",
-  workshop: "/talleres",
-  classified: "/classifieds",
-  course: "/cursos",
-  update: "/", // no se usa: las de tipo update siempre traen `action`
-  general: "/",
-};
-
 async function handleNotificationClick(notification?: AppNotification) {
   if (!notification) return;
 
@@ -282,13 +261,7 @@ async function handleNotificationClick(notification?: AppNotification) {
     return;
   }
 
-  const link = notification.link;
-  const target =
-    (link && ROUTE_BY_LINK[link]) ||
-    (link?.startsWith("/") ? link : null) ||
-    ROUTE_BY_TYPE[getType(notification)];
-
-  router.push(target);
+  router.push(notificationRoute(notification));
 }
 </script>
 

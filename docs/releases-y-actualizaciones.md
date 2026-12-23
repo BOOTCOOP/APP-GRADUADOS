@@ -187,6 +187,26 @@ Obligatorio ante cualquier cambio nativo (ver tabla de decisión). Las fichas de
 
 ---
 
+## Notificaciones push: requisitos del build
+
+El push necesita configuración fuera del código. Se hace una vez y tiene que estar lista **antes** del primer release de tienda que lo incluya.
+
+| Qué | Dónde | Si falta |
+|---|---|---|
+| `google-services.json` (app Android de Firebase, paquete `ar.uba.derecho.graduados`) | `android/app/`, commiteado | El AAB compila y se publica **sin push**, sin ningún aviso |
+| `GoogleService-Info.plist` (app iOS de Firebase, mismo ID) | `ios/App/App/`, commiteado | El build de iOS compila **sin push**; Xcode deja un `warning` en el log |
+| Capability **Push Notifications** en el App ID, y el profile `github-actions` regenerado después | developer.apple.com → secret `IOS_PROFILE_BASE64` | **El Archive de iOS falla**: el proyecto pide `aps-environment` y el profile no lo trae |
+| Clave de APNs (`.p8`), con su Key ID y el Team ID `7RARYSNZU9` | Firebase → Configuración del proyecto → Cloud Messaging | Android recibe y iOS no |
+
+- Los dos archivos de Firebase identifican la app, no son credenciales: van en el repo porque el CI los necesita. La clave `.p8` y la cuenta de servicio de Firebase **sí** son secretas y nunca van acá.
+- Para el `.plist` alcanza con dejarlo en su carpeta: la fase "Copiar GoogleService-Info.plist" del proyecto lo suma al bundle, sin abrir Xcode.
+- El profile se regenera con el **mismo nombre** (`github-actions`) y el mismo certificado; el `.p12` y los demás secrets no cambian. En PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("ruta\al.mobileprovision")) | Set-Clipboard`.
+- `aps-environment` está en dos archivos porque la firma es manual: `App.entitlements` (`development`, Debug) y `AppRelease.entitlements` (`production`, Release, TestFlight y App Store).
+- Orden: primero el deploy de la API con sus migraciones, después el release de tienda.
+- Se prueba en un teléfono real, con el build de Prueba interna o TestFlight: permiso, llegada con la app abierta, en segundo plano y cerrada, toque que abre la pantalla correcta, y que después de cerrar sesión no llegue nada.
+
+---
+
 ## Android: del workflow a producción (lo que hace el humano)
 
 El workflow deja el AAB en **Prueba interna** y ahí termina la automatización: de la pista interna a producción todo pasa por la consola. Siete pasos, ninguno opcional.
@@ -292,6 +312,7 @@ Antes de dar por publicado un release (tienda u OTA):
 - [ ] **OTA probado en un device real** (manifiesto local vía `VITE_OTA_MANIFEST_URL`) antes de publicar el manifiesto real.
 - [ ] **make-bundle validando**: la prueba negativa (`$env:VITE_API_URL="http://localhost:8000/api"; npm run ota:build` debe abortar) confirma que el escaneo de URLs de dev sigue encontrando los `.js` del build.
 - [ ] **`latest.json` consistente**: `version` = la del zip, `url` apunta al asset del release `bundle-x.y.z` (o al zip en `public/ota/`), `min_native_version` correcto.
+- [ ] **Push** (solo tienda): `google-services.json` y `GoogleService-Info.plist` presentes en el commit que se compila (ver [Notificaciones push](#notificaciones-push-requisitos-del-build)).
 - [ ] **Tag creado**: `bundle-x.y.z` para OTA, versión nativa para tienda.
 - [ ] **Retrocompatibilidad con la API** pensada (o `min_version` del backend actualizado si se rompe).
 - [ ] **Ninguna pista de prueba con un bundle viejo** (solo Android): en *Últimas versiones y app bundles* el único **Activo** debe ser el release actual. Play cuenta las pistas de prueba para el requisito de nivel de API objetivo, así que una pista congelada marca la app como incumplidora aunque producción esté al día.

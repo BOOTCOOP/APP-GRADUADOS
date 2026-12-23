@@ -73,5 +73,9 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false />
 
+	<!-- Sin token de push hasta que haya sesión (src/uses/pushNotifications.ts). -->
+	<key>FirebaseMessagingAutoInitEnabled</key>
+	<false />
+
 </dict>
 </plist>

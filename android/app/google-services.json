@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1062254452612",
+    "project_id": "graduados-derecho-uba",
+    "storage_bucket": "graduados-derecho-uba.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1062254452612:android:eb581807c95308f13747d1",
+        "android_client_info": {
+          "package_name": "ar.uba.derecho.graduados"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBlYPpmPZLscs_apE7HU5TUeVjBVP7wJWs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

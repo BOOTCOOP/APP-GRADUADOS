@@ -24,6 +24,7 @@
   } from "@/uses/otaUpdate";
   import { useCurrentUser } from "@/uses/currentUser";
   import { useNotifications } from "@/uses/notifications";
+  import { setupPush } from "@/uses/pushNotifications";
 
   // El Menu se monta siempre (la app es pública); Notifications solo con sesión.
   const { isLoggedIn } = useCurrentUser();
@@ -40,6 +41,7 @@
     refreshUser(true);
     checkMinVersion(true);
     checkOtaUpdate(true);
+    setupPush();
     const handle = await CapacitorApp.addListener('resume', () => {
       refreshUser(true);
       checkMinVersion();
