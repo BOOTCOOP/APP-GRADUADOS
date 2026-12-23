@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.6] - 2026-12-23
+
 ⚠️ **Requiere release de tienda** (plugin nativo nuevo), el deploy de la API con
 `php artisan migrate`, y la configuración de Firebase y Apple descripta en
 `docs/releases-y-actualizaciones.md` → "Notificaciones push: requisitos del build".
