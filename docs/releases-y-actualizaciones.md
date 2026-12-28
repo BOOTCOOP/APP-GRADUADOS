@@ -223,7 +223,9 @@ El workflow deja el AAB en **Prueba interna** y ahí termina la automatización:
 
 ### R8 (código ofuscado): qué probar
 
-El AAB de release sale achicado y ofuscado con R8; el APK de debug **no**. Un plugin que use reflexión sin declarar sus reglas compila bien y falla recién en el teléfono, así que esto se prueba solo con el build de **Prueba interna**, y siempre que se agregue o actualice un plugin nativo:
+⚠️ **Hoy está apagado** (`minifyEnabled false`): el `versionCode` 28, el primero con R8, se cerraba al abrir. Hay que resolverlo y publicarlo antes de **febrero de 2027**.
+
+Con R8 encendido, el AAB de release sale achicado y ofuscado con R8; el APK de debug **no**. Un plugin que use reflexión sin declarar sus reglas compila bien y falla recién en el teléfono, así que esto se prueba solo con el build de **Prueba interna**, y siempre que se agregue o actualice un plugin nativo:
 
 - la app abre, y se puede iniciar y cerrar sesión;
 - foto de perfil: cámara y galería;

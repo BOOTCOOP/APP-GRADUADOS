@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Notificaciones push** en Android e iOS (`@capacitor-firebase/messaging`): el teléfono se registra al iniciar sesión y se da de baja al cerrarla, y tocar la notificación abre la pantalla que corresponde
 
 ### Changed
-- Android (`versionCode` 28): R8 activado (`minifyEnabled`), porque Play exige código optimizado desde febrero de 2027. Las excepciones están en `android/app/proguard-rules.pro`
+- Android `versionCode` 28: R8 activado, porque Play exige código optimizado desde febrero de 2027. **La app se cerraba al abrir**; el 29 lo apaga hasta encontrar la causa
 
 ### Fixed
 - La app de las tiendas pesaba 89 MB de más: el build nativo incluía los zips de todos los OTA publicados (`public/ota/`), que solo usa la web
