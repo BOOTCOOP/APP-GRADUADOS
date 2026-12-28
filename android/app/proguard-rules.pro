@@ -11,6 +11,14 @@
 # Anotaciones y genéricos que Capacitor, Capgo y Gson leen en ejecución.
 -keepattributes *Annotation*,Signature
 
+# Anotaciones de Capacitor. R8 no ve que alguien las instancie, deduce que
+# `getAnnotation()` da siempre null y reemplaza por `throw null` el código que lee los
+# permisos de los plugins: la app se cerraba al consultar el de notificaciones, o sea
+# al abrir con sesión en Android 13+ (versionCode 28).
+-keep @interface com.getcapacitor.annotation.** { *; }
+-keep @interface com.getcapacitor.PluginMethod { *; }
+-keep @interface com.getcapacitor.NativePlugin { *; }
+
 # OTA (@capgo/capacitor-updater). Son las reglas del proguard-rules.pro del plugin,
 # que no las exporta a la app (le falta consumerProguardFiles).
 -keep class ee.forgr.capacitor_updater.** { *; }
